@@ -2,7 +2,7 @@
 
 **Aurore Ultra** is the most realistic shader of the Aurore family, made for powerful graphics cards.
 
-🎬 Video: VIDEO_URL · 📥 [Modrinth](https://modrinth.com/shader/aurore-ultra) · 🇫🇷 [Version française](Français)
+🎬 Video: https://youtu.be/rpBPbICNfrI · 📥 [Modrinth](https://modrinth.com/shader/aurore-ultra) · 🇫🇷 [Version française](Français)
 
 ## Pages
 - [Installation](Installation)

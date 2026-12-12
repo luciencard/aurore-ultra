@@ -2,7 +2,7 @@
 
 **Aurore Ultra** est le shader le plus réaliste de la famille Aurore. Il est fait pour les grosses cartes graphiques : environ **30 FPS avec une RTX 5070** et **60 FPS avec une RTX 5090**.
 
-🎬 Vidéo : VIDEO_URL · 📥 [Modrinth](https://modrinth.com/shader/aurore-ultra)
+🎬 Vidéo : https://youtu.be/rpBPbICNfrI · 📥 [Modrinth](https://modrinth.com/shader/aurore-ultra)
 
 ## Installation
 1. Installez **Fabric**, puis **Sodium** et **Iris** (obligatoires).

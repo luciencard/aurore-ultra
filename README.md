@@ -2,7 +2,7 @@
 
 ![Aurore Ultra](docs/8-water-sunset.jpg)
 
-🎬 **Video:** VIDEO_URL
+🎬 **Video:** https://youtu.be/rpBPbICNfrI
 📥 **Download:** [Modrinth](https://modrinth.com/shader/aurore-ultra)
 📖 **Wiki:** [github.com/luciencard/aurore-ultra/wiki](https://github.com/luciencard/aurore-ultra/wiki)
 
