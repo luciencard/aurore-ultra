@@ -20,6 +20,11 @@ void main() {
     glcolor = gl_Color;
     vec4 vpos = gl_ModelViewMatrix * gl_Vertex;
     playerPos = (gbufferModelViewInverse * vpos).xyz;
+#ifdef WEATHER
+    // rain falls slanted, pushed by the wind (top of each streak is upwind)
+    playerPos.xz -= windDirection() * playerPos.y * (windStrength() - 0.2) * 0.45;
+    vpos = gbufferModelView * vec4(playerPos, 1.0);
+#endif
     normalW = mat3(gbufferModelViewInverse) * normalize(gl_NormalMatrix * gl_Normal);
     sunCol = sunLight();
     ambCol = skyAmbient();
@@ -63,6 +68,11 @@ void main() {
     if (sat < 0.08 && lm.x < 0.97) {
         col = lin * (ambCol * lm.y * 1.3 + sunCol * sh * (0.35 + 0.65 * phaseHG(dot(normalize(playerPos), lightDirW()), 0.5) * 4.0) + blockLight(lm.x) + minimumLight());
         c.a *= 0.7;
+    }
+    // water drops (rain splashes, spray): bright and see-through, lit by the sky
+    if (c.b > c.r + 0.08 && c.b >= c.g && lm.x < 0.97) {
+        col = lin * (ambCol * (1.5 + lm.y * 2.5) + sunCol * sh * 0.5 + blockLight(lm.x)) + ambCol * 0.15;
+        c.a *= 0.5;
     }
     // fire and lava sparks glow
     if (lm.x > 0.97 && luminance(c.rgb) > 0.5) col = lin * 6.0;

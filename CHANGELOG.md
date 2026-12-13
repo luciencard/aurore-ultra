@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+- Lava is drawn by the shader: smooth (no 16×16 pixels), with a dark cracking crust, glowing molten areas, slow flowing and gently heaving surface. Lava falls pour downward.
+- Real waves: the water surface moves up and down (vertex waves), small in calm weather, bigger in rain, big with white foam on the crests in thunderstorms.
+- One shared wind: direction turns slowly over the day, strength follows rain and thunder. Trees, grass, waves and rain use it. Rain falls slanted in the wind.
+- Small waves travel with the wind; storms make the water choppier and faster.
+- Works with the new Aurore Weather mod (same wind and waves, boats ride the waves).
+
 ## 1.0.0
 - First version: physical sky, volumetric clouds with shadows, moon phases, stars, milky way, northern lights.
 - Realistic water: waves, reflections, refraction, caustics, underwater fog and light shafts.

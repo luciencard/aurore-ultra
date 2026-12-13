@@ -52,6 +52,17 @@ float fbm2(vec2 p, int oct) {
     return s;
 }
 
+// ----- shared wind -----
+// Same formula as the Aurore Weather mod, so waves, rain, trees and floating boats agree.
+// Direction turns slowly during the day; strength follows the weather (0.3 calm, ~0.85 rain, 1.5 storm).
+vec2 windDirection() {
+    float a = 0.6 + 1.1 * sin(float(worldTime) / 24000.0 * 12.5663706);
+    return vec2(cos(a), sin(a));
+}
+float windStrength() { return 0.3 + rainStrength * 0.55 + thunderStrength * 0.65; }
+// 0 = calm, 1 = full storm
+float stormFactor() { return saturate((windStrength() - 0.3) / 1.2); }
+
 // changing dither (looks like fine film grain instead of bands)
 float dither(vec2 px) {
     return fract(52.9829189 * fract(0.06711056 * px.x + 0.00583715 * px.y) + float(frameCounter % 64) * 0.618034);

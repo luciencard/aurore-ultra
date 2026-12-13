@@ -3,6 +3,7 @@
 #include "/lib/uniforms.glsl"
 #include "/lib/common.glsl"
 #include "/lib/atmosphere.glsl"
+#include "/lib/water.glsl"
 in vec4 mc_Entity;
 out vec2 texcoord;
 out vec2 lmcoord;
@@ -25,7 +26,8 @@ void main() {
         // the water surface gently rises and falls
         vec3 w = playerPos + cameraPosition;
         float up = (mat3(gbufferModelViewInverse) * normalView).y;
-        if (up > 0.5) playerPos.y += (sin(frameTimeCounter * 1.4 + w.x * 0.7 + w.z * 0.4) * 0.5 + sin(frameTimeCounter * 2.1 - w.z * 0.9) * 0.3 - 0.8) * 0.025 * WATER_WAVES;
+        // the whole surface rises and falls with the swell (much bigger in storms)
+        if (up > 0.5) playerPos.y += swell(w.xz) * swellAmplitude() - swellAmplitude() * 0.35;
         vpos = gbufferModelView * vec4(playerPos, 1.0);
     }
     viewPos = vpos.xyz;

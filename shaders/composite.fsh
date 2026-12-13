@@ -127,6 +127,9 @@ void main() {
             vec3 refl = reflectionColor(vp0, n, skyLight, dith, SSR_STEPS);
             float fres = 0.02 + 0.98 * pow(1.0 - saturate(dot(-V, n)), 5.0);
             col = mix(under, refl, fres);
+            // foam on the crests in strong wind
+            float foam = waveFoam(playerPos0.xz + cameraPosition.xz) * exp(-dist0 * 0.012);
+            col = mix(col, (sunCol * max(L.y, 0.0) * 0.8 + ambCol * 1.4) * skyLight + 0.002, foam * 0.6);
             // sparkle of the sun on the waves
             float sh = shadowSimple(playerPos0, vec3(0.0, 0.1, 0.0)) * cloudShadow(playerPos0 + cameraPosition);
             col += min(sunCol * sh * ggxSpec(n, -V, Lv, 0.07) * fres * 6.0 * (1.0 - rainStrength), vec3(400.0));

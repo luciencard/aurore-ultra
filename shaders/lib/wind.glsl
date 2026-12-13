@@ -5,11 +5,13 @@ vec3 windOffset(vec3 worldPos, int id, bool topVertex, float skyLight) {
     return vec3(0.0);
 #else
     if (id != 10001 && id != 10002 && id != 10003) return vec3(0.0);
-    float t = frameTimeCounter;
-    vec2 windDir = normalize(vec2(1.0, 0.45));
+    vec2 windDir = windDirection();
+    float ws = windStrength();
+    // storms make everything move faster
+    float t = frameTimeCounter * (0.75 + ws * 0.85);
     // slow gusts that roll across the land
-    float gust = noise2(worldPos.xz * 0.025 - windDir * t * 0.6) * 0.75 + 0.35;
-    gust *= 1.0 + rainStrength * 1.2;
+    float gust = noise2(worldPos.xz * 0.025 - windDir * frameTimeCounter * (0.4 + ws * 1.2)) * 0.75 + 0.35;
+    gust *= 0.45 + ws * 1.85;
     float phase = dot(worldPos.xz, windDir) * 0.35;
     vec3 off;
     if (id == 10002) {
@@ -20,7 +22,8 @@ vec3 windOffset(vec3 worldPos, int id, bool topVertex, float skyLight) {
         off.y = sin(t * 2.4 + phase * 2.0 + worldPos.y) * 0.02 * gust;
     } else {
         float amount = (id == 10001) ? (topVertex ? 1.0 : 0.0) : 1.0;
-        float bend = sin(t * 1.9 + phase) * 0.09 + sin(t * 3.3 + phase * 2.3) * 0.04 + 0.05;
+        // plants lean with the wind (more in storms) and wobble around that
+        float bend = sin(t * 1.9 + phase) * 0.09 + sin(t * 3.3 + phase * 2.3) * 0.04 + 0.05 + stormFactor() * 0.08;
         off = vec3(windDir.x, 0.0, windDir.y) * bend * gust * amount;
         off.xz += vec2(sin(t * 4.1 + worldPos.x * 2.0), cos(t * 3.7 + worldPos.z * 2.0)) * 0.02 * amount * gust;
     }

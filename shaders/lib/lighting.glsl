@@ -56,7 +56,7 @@ vec3 emission(float mat, vec3 albedoLin, vec3 albedoSrgb) {
     float bright = max(albedoSrgb.r, max(albedoSrgb.g, albedoSrgb.b));
     if (mat == MAT_LAVA) {
         float hot = luminance(albedoSrgb);
-        return pow(albedoLin, vec3(1.6)) * (2.0 + hot * hot * 4.0) * LAVA_BRIGHTNESS;
+        return pow(albedoLin, vec3(1.6)) * (1.5 + hot * hot * 2.5) * LAVA_BRIGHTNESS;
     }
     if (mat == MAT_MAGMA) {
         float m = smoothstep(0.35, 0.75, albedoSrgb.r - albedoSrgb.b * 0.8);

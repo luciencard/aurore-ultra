@@ -18,6 +18,9 @@ out vec4 glcolor;
 out vec3 normalView;
 out vec3 viewPos;
 flat out int blockId;
+#ifdef TERRAIN
+out vec3 worldPosV;
+#endif
 #ifdef HAND
 flat out vec3 sunCol;
 flat out vec3 ambCol;
@@ -35,6 +38,9 @@ void main() {
     vec3 worldPos = playerPos + cameraPosition;
     bool top = gl_MultiTexCoord0.t < mc_midTexCoord.t;
     playerPos += windOffset(worldPos, blockId, top, normLightmap(lmcoord).y);
+    // the lava surface slowly heaves
+    if (blockId == 10013 && gl_Normal.y > 0.5) playerPos.y += (noise2(worldPos.xz * 0.35 + frameTimeCounter * 0.12) - 0.5) * 0.06;
+    worldPosV = worldPos;
     vpos = gbufferModelView * vec4(playerPos, 1.0);
 #endif
     viewPos = vpos.xyz;
@@ -55,9 +61,45 @@ in vec4 glcolor;
 in vec3 normalView;
 in vec3 viewPos;
 flat in int blockId;
+#ifdef TERRAIN
+in vec3 worldPosV;
+#endif
 #ifdef HAND
 flat in vec3 sunCol;
 flat in vec3 ambCol;
+#endif
+
+#ifdef TERRAIN
+// Smooth, slowly flowing lava drawn by the shader (no 16x16 pixels): a dark cooling crust
+// broken by glowing cracks, with hot molten areas that move like a thick liquid.
+float lavaField(vec2 p, float t) {
+    vec2 q = p * 0.45;
+    vec2 warp = vec2(fbm2(q + vec2(0.0, t * 0.035), 4), fbm2(q + vec2(5.2, 1.3) - t * 0.03, 4));
+    return fbm2(q * 1.7 + warp * 2.2 + vec2(t * 0.02, -t * 0.015), 5);
+}
+vec3 lavaAlbedo(vec3 wp, vec3 nW, out vec3 bumpW) {
+    float t = frameTimeCounter;
+    bool top = abs(nW.y) > 0.5;
+    // on the sides the lava pours down
+    vec2 p = top ? wp.xz : vec2(dot(wp.xz, vec2(abs(nW.z), abs(nW.x))), wp.y + t * 0.45);
+    float f = lavaField(p, t);
+    // crust plates and the bright cracks between them
+    float cells = fbm2(p * 1.3 + f * 1.5 + t * 0.01, 3);
+    float crack = 1.0 - smoothstep(0.0, 0.07, abs(cells - 0.5));
+    float heat = smoothstep(0.46, 0.8, f) * 0.75 + crack * 0.45 + (top ? 0.0 : 0.3);
+    heat = saturate(heat + (noise2(p * 6.0 + t * 0.3) - 0.5) * 0.08);
+    vec3 crust = vec3(0.075, 0.022, 0.014);
+    vec3 red = vec3(0.78, 0.14, 0.02), orange = vec3(1.0, 0.42, 0.05), yellow = vec3(1.0, 0.68, 0.24);
+    vec3 c = mix(crust, red, smoothstep(0.0, 0.35, heat));
+    c = mix(c, orange, smoothstep(0.45, 0.8, heat));
+    c = mix(c, yellow, smoothstep(0.85, 1.05, heat));
+    // bumpy cooled crust, smooth molten parts
+    float e = 0.08;
+    float fx = lavaField(p + vec2(e, 0.0), t), fz = lavaField(p + vec2(0.0, e), t);
+    vec2 g = vec2(f - fx, f - fz) / e * (1.0 - heat) * 0.35;
+    bumpW = top ? vec3(g.x, 0.0, g.y) : vec3(0.0);
+    return c;
+}
 #endif
 
 /* RENDERTARGETS: 0,1,2 */
@@ -74,6 +116,14 @@ void main() {
     vec2 lm = normLightmap(lmcoord);
     vec3 n = normalize(normalView);
     float mat = materialFromId(blockId);
+#ifdef TERRAIN
+    if (blockId == 10013) {
+        vec3 nW0 = mat3(gbufferModelViewInverse) * n;
+        vec3 bump;
+        albedo = vec4(lavaAlbedo(worldPosV, nW0, bump), 1.0);
+        n = normalize(n + mat3(gbufferModelView) * bump);
+    }
+#endif
 #ifdef HAND
     // the hand is lit here directly (it is drawn in its own pass)
     int glowId = heldItemId == 20003 ? 10011 : (heldItemId == 20002 ? 10012 : (heldItemId >= 20001 ? 10010 : 0));
