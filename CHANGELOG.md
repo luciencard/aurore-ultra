@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+- Huge waves far out at sea: in the rain, sea-level water (oceans, rivers) rolls in long, tall waves, up to about 3 blocks in thunderstorms, with foam on the crests. Calm water near you stays calm.
+- Particles are lit correctly: block bits, dust and debris are no longer black.
+- Dust and smoke clouds are grey instead of bluish.
+- Works with Aurore Weather 1.1 (boats ride the big waves too).
+
 ## 1.1.0
 - Lava is drawn by the shader: smooth (no 16×16 pixels), with a dark cracking crust, glowing molten areas, slow flowing and gently heaving surface. Lava falls pour downward.
 - Real waves: the water surface moves up and down (vertex waves), small in calm weather, bigger in rain, big with white foam on the crests in thunderstorms.

@@ -47,6 +47,10 @@ void main() {
     vec4 c = texture(gtexture, texcoord) * glcolor;
     if (c.a < 0.02) discard;
     vec2 lm = normLightmap(lmcoord);
+#if !defined WEATHER
+    // some particles (block bits, dust) arrive without a lightmap: use the light around the camera
+    lm.y = max(lm.y, eyeBrightnessSmooth.y / 240.0 * 0.9);
+#endif
     vec3 lin = toLinear(c.rgb);
 #if defined WEATHER
     // rain and snow: thin, pale and see-through
@@ -66,7 +70,7 @@ void main() {
     // grey particles (smoke, clouds of dust) are soft and let light through
     float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
     if (sat < 0.08 && lm.x < 0.97) {
-        col = lin * (ambCol * lm.y * 1.3 + sunCol * sh * (0.35 + 0.65 * phaseHG(dot(normalize(playerPos), lightDirW()), 0.5) * 4.0) + blockLight(lm.x) + minimumLight());
+        col = lin * (mix(ambCol, vec3(luminance(ambCol)), 0.7) * lm.y * 1.3 + sunCol * sh * (0.35 + 0.65 * phaseHG(dot(normalize(playerPos), lightDirW()), 0.5) * 4.0) + blockLight(lm.x) + minimumLight());
         c.a *= 0.7;
     }
     // water drops (rain splashes, spray): bright and see-through, lit by the sky

@@ -27,7 +27,12 @@ void main() {
         vec3 w = playerPos + cameraPosition;
         float up = (mat3(gbufferModelViewInverse) * normalView).y;
         // the whole surface rises and falls with the swell (much bigger in storms)
-        if (up > 0.5) playerPos.y += swell(w.xz) * swellAmplitude() - swellAmplitude() * 0.35;
+        if (up > 0.5) {
+            playerPos.y += swell(w.xz) * swellAmplitude() - swellAmplitude() * 0.35;
+            // far out at sea, in the rain: huge rolling waves
+            float O = oceanAmplitude(length(playerPos.xz), w.y);
+            if (O > 0.001) playerPos.y += oceanSwell(w.xz) * O - O * 0.3;
+        }
         vpos = gbufferModelView * vec4(playerPos, 1.0);
     }
     viewPos = vpos.xyz;

@@ -16,6 +16,28 @@ float swell(vec2 p) {
     return h * 2.0 - 0.75; // about -0.75..1.25, mean near 0
 }
 
+// Open-sea swell: long, tall waves (up to ~3 blocks in a storm) far from the player, only on water
+// at sea level (oceans, rivers) and only when it rains. Same formula as the Aurore Weather mod.
+float oceanAmplitude(float dist, float y) {
+    float atSea = 1.0 - smoothstep(1.0, 2.5, abs(y - 62.9));
+    float weather = pow(rainStrength, 1.2) * (1.3 + 1.7 * stormFactor());
+    return weather * atSea * smoothstep(12.0, 60.0, dist) * WATER_WAVES;
+}
+float oceanSwell(vec2 p) {
+    float t = frameTimeCounter;
+    vec2 d = windDirection();
+    vec2 d2 = vec2(d.x * 0.94 - d.y * 0.34, d.x * 0.34 + d.y * 0.94);
+    float h = exp(sin(dot(p, d) * 0.11 - t * 0.55) - 1.0) * 0.65
+            + exp(sin(dot(p, d2) * 0.17 - t * 0.72 + 2.0) - 1.0) * 0.35;
+    return h * 2.0 - 0.6; // about -0.6..1.4
+}
+float oceanFoam(vec2 p, float dist, float y) {
+    float A = oceanAmplitude(dist, y);
+    if (A < 0.3) return 0.0;
+    vec2 q = p + windDirection() * frameTimeCounter * 1.5;
+    return smoothstep(0.9, 1.3, oceanSwell(p)) * smoothstep(0.45, 0.7, fbm2(q * 0.5, 3)) * clamp(A * 0.5, 0.0, 1.0);
+}
+
 float waterHeight(vec2 p) {
     float t = frameTimeCounter * (0.8 + stormFactor() * 0.7);
     float h = 0.0, w = 1.0, sumW = 0.0;
@@ -70,7 +92,13 @@ vec3 waterNormal(vec3 worldPos, float dist) {
     // slope of the big swell
     float A = swellAmplitude();
     float s0 = swell(p), sx = swell(p + vec2(0.25, 0.0)), sz = swell(p + vec2(0.0, 0.25));
-    vec3 n = normalize(vec3((h0 - hx) * strength / e + (s0 - sx) * A / 0.25, 1.0, (h0 - hz) * strength / e + (s0 - sz) * A / 0.25));
+    // slope of the open-sea swell
+    float O = oceanAmplitude(length(worldPos.xz - cameraPosition.xz), worldPos.y);
+    float o0 = 0.0, ox = 0.0, oz = 0.0;
+    if (O > 0.001) { o0 = oceanSwell(p); ox = oceanSwell(p + vec2(1.0, 0.0)); oz = oceanSwell(p + vec2(0.0, 1.0)); }
+    vec3 n = normalize(vec3((h0 - hx) * strength / e + (s0 - sx) * A / 0.25 + (o0 - ox) * O,
+                            1.0,
+                            (h0 - hz) * strength / e + (s0 - sz) * A / 0.25 + (o0 - oz) * O));
     if (wetness > 0.01) {
         vec2 r = rainRipples(p) * wetness / (1.0 + dist * 0.08);
         n = normalize(n + vec3(r.x, 0.0, r.y));
